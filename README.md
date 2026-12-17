@@ -6,7 +6,7 @@ A small one-screen test app that shows how I structure my SwiftUI apps.
 
 - **App structure:** launch screen, onboarding, a home screen and a paywall.
 - **Subscriptions:** the paywall simulates purchases and restores, so you can try the subscribed and unsubscribed states without a real store connection. Subscribed users get access to the home screen's "Inspire me" quotes, and everyone else sees a lock and the paywall.
-- **Architecture:** MVVM, with `ObservableObject` view models. Services sit behind protocols, are created once in an `AppContainer` and are injected through `init` (see below). There are no singletons.
+- **Architecture:** MVVM, with `ObservableObject` view models. Services sit behind protocols, are created once in an `AppContainer` and are injected through `init` (see below).
 - **Tests:** unit tests for the view models and the container wiring, written with fakes instead of the real services (see below).
 - **Dependencies:** [ApphudSDK](https://github.com/apphud/ApphudSDK) is added through Swift Package Manager, since I usually build apps that use it for subscription management.
 - **Firebase setup:** the code is ready for Firebase Remote Config and Crashlytics, but Firebase isn't added as a dependency yet.
@@ -29,7 +29,7 @@ Each service that a view model depends on has a protocol, declared in the same f
 | `RemoteConfigProviding` | `RemoteConfigsManager` |
 | `FirebaseManaging` | `FirebaseManager` |
 
-View models only know the protocols. None of the services has a `shared` instance.
+View models only know the protocols.
 
 ### One composition root: `AppContainer`
 
@@ -49,7 +49,7 @@ final class AppContainer {
 
 ### Injected through `init`
 
-View models, `AppConfigurator` and the services that depend on other services take their dependencies as required `init` parameters. There are no default values pointing at globals, so a missing dependency is a compile error. A test passes fakes:
+View models, `AppConfigurator` and the services that depend on other services take their dependencies as required `init` parameters, so a missing dependency is a compile error. A test passes fakes:
 
 ```swift
 init(onbCase: Int,
@@ -61,8 +61,9 @@ init(onbCase: Int,
 
 A few related choices:
 
-- **Closures instead of view model coupling.** `OnboardingViewModel` calls an `onFinish` closure when the last step is done. It doesn't know about `RootViewModel`.
+- **Closure callbacks.** `OnboardingViewModel` calls an `onFinish` closure when the last step is done. It doesn't know about `RootViewModel`.
 - **Haptics through the SwiftUI environment.** `CustomButton` reads `@Environment(\.haptics)`. The default is a no-op player, so previews and tests can't crash. `ContentView` injects the real player as its last modifier, so it also reaches the paywall's `fullScreenCover`.
+
 ## Tests
 
 The tests are in `testSwiftUIminiAppTests` and use [Swift Testing](https://developer.apple.com/documentation/testing). Run them in Xcode with **⌘U**.
